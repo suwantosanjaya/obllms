@@ -414,6 +414,8 @@ export async function gradeSubmission(
         })
 
         revalidatePath('/teacher/assessments')
+        revalidatePath('/teacher/submissions')
+        revalidatePath('/qa/submissions')
         return { success: true, submission: updated }
     } catch (error: unknown) {
         return { success: false, error: (error as Error).message }
@@ -494,6 +496,8 @@ export async function submitAssessment(assessmentId: string, studentId: string, 
             }
         })
         revalidatePath('/student/assessments')
+        revalidatePath('/teacher/submissions')
+        revalidatePath('/qa/submissions')
         return { success: true, submission }
     } catch (error: unknown) {
         return { success: false, error: (error as Error).message }
@@ -850,6 +854,8 @@ export async function resetSubmissionGrade(submissionId: string, rejectReason?: 
 
         const { revalidatePath } = require('next/cache')
         revalidatePath(`/teacher/course/${submission.assessment.courseId}`)
+        revalidatePath('/teacher/submissions')
+        revalidatePath('/qa/submissions')
         return { success: true }
     } catch (error: unknown) {
         return { success: false, error: (error as Error).message }

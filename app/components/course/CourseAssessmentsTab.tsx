@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge'
 import { getAssessmentsForCourse } from '@/app/actions/assessmentActions'
 import { CreateAssessmentDialog } from '@/app/components/dosen/CreateAssessmentDialog'
-import { BookOpen } from 'lucide-react'
+import { BookOpen, Link2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CourseAssessmentRow } from '@/app/components/course/CourseAssessmentRow'
 import prisma from '@/lib/db'
@@ -51,7 +51,15 @@ export async function CourseAssessmentsTab({ courseId }: { courseId: string }) {
                     <CardTitle>Tugas & Ujian</CardTitle>
                     <CardDescription>Berikan tugas atau ujian dan beri nilai berdasarkan CLO (Capaian Pembelajaran).</CardDescription>
                 </div>
-                <CreateAssessmentDialog courses={mockCoursesArray} />
+                <div className="flex flex-wrap items-center gap-2">
+                    <Button variant="outline" size="sm" asChild className="gap-2">
+                        <Link href={`/teacher/submissions?courseId=${course.id}`}>
+                            <Link2 className="h-4 w-4" />
+                            Rangkuman Link
+                        </Link>
+                    </Button>
+                    <CreateAssessmentDialog courses={mockCoursesArray} />
+                </div>
             </CardHeader>
             <CardContent className="p-0">
                 <Table>

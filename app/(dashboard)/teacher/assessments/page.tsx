@@ -1,5 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react'
+import Link from 'next/link'
+import { Link2 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
@@ -42,7 +45,15 @@ export default async function DosenAssessmentsPage() {
                     <h1 className="text-3xl font-bold tracking-tight">Manajemen Tugas</h1>
                     <p className="text-muted-foreground mt-1">Buat tugas baru dan pantau pengumpulan dari mahasiswa.</p>
                 </div>
-                <CreateAssessmentDialog courses={courses} />
+                <div className="flex flex-wrap items-center gap-2">
+                    <Button variant="outline" size="sm" asChild className="gap-2">
+                        <Link href="/teacher/submissions">
+                            <Link2 className="h-4 w-4" />
+                            Rangkuman Link Tugas
+                        </Link>
+                    </Button>
+                    <CreateAssessmentDialog courses={courses} />
+                </div>
             </div>
 
             <TeacherAssessmentsClient courses={courses} assessments={assessments} />

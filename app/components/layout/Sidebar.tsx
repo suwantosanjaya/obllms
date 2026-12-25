@@ -24,7 +24,8 @@ import {
     PieChart,
     Route,
     HelpCircle,
-    MonitorPlay
+    MonitorPlay,
+    Link2
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -48,6 +49,7 @@ export function getSidebarLinks(activeRole: string | null) {
                 { href: '/teacher/obl', label: 'Pemetaan OBL', icon: Route },
                 { href: '/teacher/students', label: 'Analitik Mahasiswa', icon: PieChart },
                 { href: '/teacher/assessments', label: 'Penilaian', icon: ClipboardList },
+                { href: '/teacher/submissions', label: 'Rangkuman Link Tugas', icon: Link2 },
                 { href: '/teacher/training', label: 'Pusat Pelatihan', icon: MonitorPlay },
             ]
         case 'qa':
@@ -60,6 +62,7 @@ export function getSidebarLinks(activeRole: string | null) {
                 { href: '/qa/schedules', label: 'Manajemen Jadwal', icon: CalendarDays },
                 { href: '/qa/analytics', label: 'Analitik Capaian', icon: BarChart },
                 { href: '/qa/metrics', label: 'Metrik QA', icon: Activity },
+                { href: '/qa/submissions', label: 'Arsip Link Tugas', icon: Link2 },
                 { href: '/qa/feedback', label: 'Umpan Balik', icon: MessageSquare },
                 { href: '/qa/training', label: 'Pelatihan Dosen', icon: MonitorPlay },
                 { href: '/qa/support', label: 'Pusat Bantuan', icon: HelpCircle },
@@ -78,6 +81,7 @@ export function getSidebarLinks(activeRole: string | null) {
                 { href: '/qa/curriculum', label: 'Tinjauan Kurikulum', icon: BookMarked },
                 { href: '/qa/analytics', label: 'Analitik Capaian', icon: BarChart },
                 { href: '/qa/metrics', label: 'Metrik QA', icon: Activity },
+                { href: '/qa/submissions', label: 'Arsip Link Tugas', icon: Link2 },
                 { href: '/qa/feedback', label: 'Umpan Balik', icon: MessageSquare },
             ]
         case 'dean':
