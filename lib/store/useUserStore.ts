@@ -22,6 +22,16 @@ interface UserState {
     setActiveDepartmentId: (id: string) => void
     facultyName: string | null
     setFacultyName: (name: string | null) => void
+    hydrateFromSession: (session: {
+        userId: string
+        userName: string
+        roles: string[]
+        activeRole: UserRole
+        departments: { id: string, name: string, code: string }[]
+        departmentRoles: { departmentId: string, role: string, department?: { id: string, name: string, code: string } }[]
+        activeDepartmentId: string | null
+        facultyName: string | null
+    }) => void
     logout: () => void
     _hasHydrated: boolean
     setHasHydrated: (state: boolean) => void
@@ -50,6 +60,18 @@ export const useUserStore = create<UserState>()(
             setDepartmentRoles: (roles) => set({ departmentRoles: roles }),
             facultyName: null,
             setFacultyName: (name) => set({ facultyName: name }),
+            hydrateFromSession: (session) =>
+                set({
+                    userId: session.userId,
+                    userName: session.userName,
+                    roles: session.roles,
+                    activeRole: session.activeRole,
+                    role: session.activeRole,
+                    departments: session.departments,
+                    departmentRoles: session.departmentRoles,
+                    activeDepartmentId: session.activeDepartmentId,
+                    facultyName: session.facultyName,
+                }),
             logout: () => set({ role: null, activeRole: null, roles: [], userName: 'Guest', userId: null, departments: [], departmentRoles: [], activeDepartmentId: null, facultyName: null }),
             _hasHydrated: false,
             setHasHydrated: (state) => set({ _hasHydrated: state }),

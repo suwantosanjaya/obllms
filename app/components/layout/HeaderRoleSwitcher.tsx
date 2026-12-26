@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { setActiveRoleCookie, setActiveProdiCookie } from '@/app/actions/userActions'
 import { useUserStore } from '@/lib/store/useUserStore'
+import { getHomePathForRole } from '@/lib/authRouting'
 import { UserCircle2, Check, RefreshCw } from 'lucide-react'
 
 interface HeaderRoleSwitcherProps {
@@ -61,8 +62,8 @@ export function HeaderRoleSwitcher({ roles, activeRole }: HeaderRoleSwitcherProp
             await setActiveProdiCookie(newDepId)
         }
         
-        // Let the application route naturally to the new dashboard
-        window.location.href = '/'
+        // Navigate directly to the selected role's home route after cookies are updated
+        window.location.href = getHomePathForRole(role)
     }
 
     return (

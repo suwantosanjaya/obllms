@@ -36,6 +36,7 @@ import {
     History,
     Link2,
     List,
+    Pencil,
     Search,
     Sparkles,
     Users,
@@ -56,6 +57,7 @@ import {
 } from '@/lib/submissionLinks'
 import { formatDateTime, getLateDuration, stripHtml } from '@/lib/utils'
 import { GradeSubmissionDialog } from '@/app/components/dosen/GradeSubmissionDialog'
+import { TeacherSubmitForStudentDialog } from '@/app/components/dosen/TeacherSubmitForStudentDialog'
 import { ExportSubmissionLinksButton } from '@/app/components/submissions/ExportSubmissionLinksButton'
 import { AssessmentDescriptionSheet } from '@/app/components/submissions/AssessmentDescriptionSheet'
 import {
@@ -1260,25 +1262,57 @@ export default function SubmissionLinksSummaryClient({
                                                     {canGrade && (
                                                         <TableCell className="text-right pr-6 pt-3">
                                                             {submission || normalizeFormat(selectedAssessment.format) === 'offline' ? (
-                                                                <GradeSubmissionDialog
-                                                                    submissionId={submission?.id}
-                                                                    studentId={student.id}
+                                                                <div className="inline-flex items-center justify-end gap-1.5">
+                                                                    {submission &&
+                                                                        normalizeFormat(selectedAssessment.format) !== 'offline' &&
+                                                                        normalizeFormat(selectedAssessment.format) !== 'quiz' && (
+                                                                            <TeacherSubmitForStudentDialog
+                                                                                assessmentId={selectedAssessment.id}
+                                                                                studentId={student.id}
+                                                                                studentName={student.name}
+                                                                                assessmentTitle={selectedAssessment.title}
+                                                                                isEdit={true}
+                                                                                existingUrls={extracted.links.map((l) => l.url)}
+                                                                                triggerButton={
+                                                                                    <Button
+                                                                                        variant="outline"
+                                                                                        size="sm"
+                                                                                        className="h-8 text-xs gap-1"
+                                                                                        title="Edit Link Tugas"
+                                                                                    >
+                                                                                        <Pencil className="h-3.5 w-3.5" />
+                                                                                        Edit Link
+                                                                                    </Button>
+                                                                                }
+                                                                            />
+                                                                        )}
+                                                                    <GradeSubmissionDialog
+                                                                        submissionId={submission?.id}
+                                                                        studentId={student.id}
+                                                                        assessmentId={selectedAssessment.id}
+                                                                        studentName={student.name}
+                                                                        currentScore={submission?.score}
+                                                                        currentFeedback={submission?.feedback}
+                                                                        assessmentClos={selectedAssessment.assessmentClos}
+                                                                        existingCloScores={submission?.cloScores}
+                                                                        format={selectedAssessment.format}
+                                                                        triggerButton={
+                                                                            <Button
+                                                                                variant={isGraded ? 'outline' : 'default'}
+                                                                                size="sm"
+                                                                                className="h-8 text-xs"
+                                                                            >
+                                                                                {isGraded ? 'Edit Nilai' : 'Beri Nilai'}
+                                                                            </Button>
+                                                                        }
+                                                                    />
+                                                                </div>
+                                                            ) : normalizeFormat(selectedAssessment.format) !== 'quiz' ? (
+                                                                <TeacherSubmitForStudentDialog
                                                                     assessmentId={selectedAssessment.id}
+                                                                    studentId={student.id}
                                                                     studentName={student.name}
-                                                                    currentScore={submission?.score}
-                                                                    currentFeedback={submission?.feedback}
-                                                                    assessmentClos={selectedAssessment.assessmentClos}
-                                                                    existingCloScores={submission?.cloScores}
-                                                                    format={selectedAssessment.format}
-                                                                    triggerButton={
-                                                                        <Button
-                                                                            variant={isGraded ? 'outline' : 'default'}
-                                                                            size="sm"
-                                                                            className="h-8 text-xs"
-                                                                        >
-                                                                            {isGraded ? 'Edit Nilai' : 'Beri Nilai'}
-                                                                        </Button>
-                                                                    }
+                                                                    assessmentTitle={selectedAssessment.title}
                                                                 />
                                                             ) : (
                                                                 <span className="text-xs text-muted-foreground">—</span>
@@ -1476,9 +1510,28 @@ export default function SubmissionLinksSummaryClient({
                                                                 }`}
                                                             >
                                                                 {!sub && normalizeFormat(a.format) !== 'offline' ? (
-                                                                    <Badge variant="outline" className="text-[10px] text-muted-foreground border-dashed font-normal">
-                                                                        Belum
-                                                                    </Badge>
+                                                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                                                        <Badge variant="outline" className="text-[10px] text-muted-foreground border-dashed font-normal">
+                                                                            Belum
+                                                                        </Badge>
+                                                                        {canGrade && normalizeFormat(a.format) !== 'quiz' && (
+                                                                            <TeacherSubmitForStudentDialog
+                                                                                assessmentId={a.id}
+                                                                                studentId={student.id}
+                                                                                studentName={student.name}
+                                                                                assessmentTitle={a.title}
+                                                                                triggerButton={
+                                                                                    <Button
+                                                                                        variant="ghost"
+                                                                                        size="sm"
+                                                                                        className="h-5 px-1.5 text-[10px] text-primary hover:text-primary"
+                                                                                    >
+                                                                                        + Input
+                                                                                    </Button>
+                                                                                }
+                                                                            />
+                                                                        )}
+                                                                    </div>
                                                                 ) : (
                                                                     <div className="flex flex-col gap-1.5">
                                                                         <div className="flex items-center gap-1 flex-wrap">
@@ -1502,6 +1555,29 @@ export default function SubmissionLinksSummaryClient({
                                                                                     {scoreLabel}
                                                                                 </Badge>
                                                                             )}
+                                                                            {sub &&
+                                                                                canGrade &&
+                                                                                normalizeFormat(a.format) !== 'offline' &&
+                                                                                normalizeFormat(a.format) !== 'quiz' && (
+                                                                                    <TeacherSubmitForStudentDialog
+                                                                                        assessmentId={a.id}
+                                                                                        studentId={student.id}
+                                                                                        studentName={student.name}
+                                                                                        assessmentTitle={a.title}
+                                                                                        isEdit={true}
+                                                                                        existingUrls={extracted.links.map((l) => l.url)}
+                                                                                        triggerButton={
+                                                                                            <Button
+                                                                                                variant="ghost"
+                                                                                                size="icon"
+                                                                                                className="h-4 w-4 p-0 text-muted-foreground hover:text-primary"
+                                                                                                title="Edit Link Tugas"
+                                                                                            >
+                                                                                                <Pencil className="h-2.5 w-2.5" />
+                                                                                            </Button>
+                                                                                        }
+                                                                                    />
+                                                                                )}
                                                                         </div>
 
                                                                         {canGradeCell && (

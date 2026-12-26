@@ -2,6 +2,7 @@
 
 import prisma from '@/lib/db'
 import { revalidatePath } from 'next/cache'
+import { getSessionUser } from './userActions'
 
 // DOSEN ACTIONS
 export async function createAssessment(data: {
@@ -497,6 +498,123 @@ export async function submitAssessment(assessmentId: string, studentId: string, 
         })
         revalidatePath('/student/assessments')
         revalidatePath('/teacher/submissions')
+        revalidatePath('/qa/submissions')
+        return { success: true, submission }
+    } catch (error: unknown) {
+        return { success: false, error: (error as Error).message }
+    }
+}
+
+export async function submitAssessmentByTeacher(
+    assessmentId: string,
+    studentId: string,
+    fileUrls: string[],
+    note?: string,
+    preserveSubmittedAt: boolean = true
+) {
+    try {
+        const session = await getSessionUser()
+        if (!session || !session.roles?.some((r: string) => ['teacher', 'admin', 'super_admin'].includes(r))) {
+            return { success: false, error: 'Anda tidak memiliki izin untuk menginput tugas mahasiswa.' }
+        }
+
+        const validUrls = fileUrls.map((u) => u.trim()).filter(Boolean)
+        if (validUrls.length === 0) {
+            return { success: false, error: 'Masukkan setidaknya satu URL tugas.' }
+        }
+
+        const assessment = await prisma.assessment.findUnique({
+            where: { id: assessmentId },
+            include: { course: { select: { id: true, instructorId: true } } },
+        })
+        if (!assessment) {
+            return { success: false, error: 'Tugas tidak ditemukan.' }
+        }
+
+        const isPrivileged = session.roles.includes('admin') || session.roles.includes('super_admin')
+        if (!isPrivileged && assessment.course.instructorId !== session.id) {
+            return { success: false, error: 'Anda bukan dosen pengampu untuk kelas ini.' }
+        }
+
+        const enrollment = await prisma.enrollment.findUnique({
+            where: {
+                studentId_courseId: {
+                    studentId,
+                    courseId: assessment.courseId,
+                },
+            },
+        })
+        if (!enrollment) {
+            return { success: false, error: 'Mahasiswa tidak terdaftar pada kelas ini.' }
+        }
+
+        const cleanNote = note?.trim()
+        const auditNote = cleanNote
+            ? `[Diinput oleh Dosen: ${session.name}] ${cleanNote}`
+            : `[Diinput oleh Dosen: ${session.name}]`
+
+        const existing = await prisma.submission.findUnique({
+            where: {
+                studentId_assessmentId: {
+                    assessmentId,
+                    studentId,
+                },
+            },
+            select: {
+                id: true,
+                content: true,
+                attachments: true,
+                feedback: true,
+                submittedAt: true,
+                status: true,
+            },
+        })
+
+        const submission = await prisma.$transaction(async (tx: any) => {
+            if (existing) {
+                const historyNote = cleanNote
+                    ? `[Diperbarui oleh Dosen: ${session.name}] ${cleanNote}`
+                    : `[Diperbarui oleh Dosen: ${session.name}] Link tugas diperbarui.`
+
+                await tx.submissionHistory.create({
+                    data: {
+                        id: require('crypto').randomUUID(),
+                        submissionId: existing.id,
+                        content: existing.content,
+                        attachments: existing.attachments,
+                        feedback: historyNote,
+                        rejectedAt: new Date(),
+                    },
+                })
+
+                return tx.submission.update({
+                    where: { id: existing.id },
+                    data: {
+                        content: validUrls[0],
+                        attachments: validUrls,
+                        ...(preserveSubmittedAt ? {} : { submittedAt: new Date() }),
+                        ...(cleanNote || !existing.feedback ? { feedback: historyNote } : {}),
+                    },
+                })
+            }
+
+            return tx.submission.create({
+                data: {
+                    assessmentId,
+                    studentId,
+                    content: validUrls[0],
+                    attachments: validUrls,
+                    status: 'SUBMITTED',
+                    feedback: auditNote,
+                },
+            })
+        })
+
+        revalidatePath('/teacher/submissions')
+        revalidatePath('/teacher/assessments')
+        revalidatePath(`/teacher/course/${assessment.courseId}`)
+        revalidatePath('/student/assessments')
+        revalidatePath(`/student/course/${assessment.courseId}`)
         revalidatePath('/qa/submissions')
         return { success: true, submission }
     } catch (error: unknown) {

@@ -15,7 +15,7 @@ import { CircleUser, Menu, GraduationCap, PanelLeftClose, PanelLeft } from 'luci
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet'
 import { SidebarNav } from './Sidebar'
 import { useRouter } from 'next/navigation'
-import { setActiveProdiCookie } from '@/app/actions/userActions'
+import { setActiveProdiCookie, logoutUser } from '@/app/actions/userActions'
 import { HeaderRoleSwitcher, roleMap } from './HeaderRoleSwitcher'
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden'
 import { StudentNotificationBell } from '../student/StudentNotificationBell'
@@ -25,9 +25,10 @@ export function Header() {
     const router = useRouter()
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
+        await logoutUser()
         logout()
-        router.push('/')
+        window.location.href = '/'
     }
 
     const handleSwitchProdi = async (prodiId: string) => {
